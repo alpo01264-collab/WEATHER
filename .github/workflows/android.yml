@@ -78,16 +78,36 @@ jobs:
 
       - name: Проверка результата
         run: |
+          set -e
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
           ls -la android/app/build/outputs/apk/debug/
           ls -la android/app/build/outputs/apk/release/ || true
 
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          echo "--- Разрешения и package ---"
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK"             | grep -E "^(package|application-label|sdkVersion|targetSdkVersion|uses-permission)" || true
-          echo "--- Веб-ассеты внутри APK ---"
-          unzip -l "$APK" | grep -E "assets/public/(index.html|assets/)" | head -20
-          echo "--- Иконки ---"
-          unzip -l "$APK" | grep -E "ic_launcher" | head -10
+          echo "=== Badging ==="
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging "$APK" > /tmp/badging.txt
+          grep -E "^(package|application-label|sdkVersion|targetSdkVersion)" /tmp/badging.txt
+          grep "uses-permission" /tmp/badging.txt || true
+
+          echo "=== Ассерты ==="
+          grep -q "package: name='ru.weather.night'" /tmp/badging.txt \
+            && echo "OK: package id" || { echo "FAIL: package id"; exit 1; }
+          grep -q "uses-permission: name='android.permission.ACCESS_FINE_LOCATION'" /tmp/badging.txt \
+            && echo "OK: геолокация разрешена" || { echo "FAIL: нет разрешения на геолокацию"; exit 1; }
+
+          unzip -l "$APK" > /tmp/list.txt
+          grep -q "assets/public/index.html" /tmp/list.txt \
+            && echo "OK: веб-приложение внутри APK" || { echo "FAIL: нет assets/public/index.html"; exit 1; }
+          grep -q "assets/public/assets/.*\.js" /tmp/list.txt \
+            && echo "OK: JS-бандл внутри APK" || { echo "FAIL: нет JS-бандла"; exit 1; }
+          grep -q "assets/public/hero-moon-cloud.png" /tmp/list.txt \
+            && echo "OK: графика внутри APK" || { echo "FAIL: нет графики"; exit 1; }
+          grep -q "res/.*ic_launcher" /tmp/list.txt \
+            && echo "OK: иконки приложения" || { echo "FAIL: нет иконок"; exit 1; }
+          grep -q "assets/public/assets/manrope" /tmp/list.txt \
+            && echo "OK: шрифт встроен" || echo "WARN: шрифт не найден"
+
+          echo "=== Размер ==="
+          du -h "$APK"
 
       - name: Загрузить APK как артефакт
         uses: actions/upload-artifact@v4
