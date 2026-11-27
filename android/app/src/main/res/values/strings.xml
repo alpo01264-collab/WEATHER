@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Погода</string>
+    <string name="title_activity_main">Погода</string>
+    <string name="package_name">ru.weather.night</string>
+    <string name="custom_url_scheme">ru.weather.night</string>
+</resources>

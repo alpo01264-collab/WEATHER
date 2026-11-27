@@ -205,6 +205,34 @@ export async function reverseGeocode(lat, lon) {
 }
 
 export function getPosition(options = {}) {
+  const opts = { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60 * 1000, ...options }
+
+  // Внутри APK (Capacitor) используем нативный плагин геолокации
+  if (window.Capacitor?.isNativePlatform?.()) {
+    return import('@capacitor/geolocation').then(async ({ Geolocation }) => {
+      try {
+        const perm = await Geolocation.checkPermissions()
+        if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') {
+          const asked = await Geolocation.requestPermissions({ permissions: ['location'] })
+          if (asked.location !== 'granted' && asked.coarseLocation !== 'granted') {
+            throw new Error('Доступ к геопозиции запрещён')
+          }
+        }
+        const pos = await Geolocation.getCurrentPosition({
+          enableHighAccuracy: opts.enableHighAccuracy,
+          timeout: opts.timeout,
+          maximumAge: opts.maximumAge,
+        })
+        return { lat: pos.coords.latitude, lon: pos.coords.longitude }
+      } catch (e) {
+        const msg = String(e?.message || '')
+        if (/denied|permission/i.test(msg)) throw new Error('Доступ к геопозиции запрещён')
+        if (/timeout/i.test(msg)) throw new Error('Превышено время ожидания')
+        throw new Error('Не удалось определить местоположение')
+      }
+    })
+  }
+
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject(new Error('Геолокация не поддерживается устройством'))
@@ -220,7 +248,7 @@ export function getPosition(options = {}) {
         }
         reject(new Error(map[err.code] || err.message))
       },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60 * 1000, ...options }
+      opts
     )
   })
 }

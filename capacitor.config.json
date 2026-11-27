@@ -1,0 +1,11 @@
+{
+  "appId": "ru.weather.night",
+  "appName": "Погода",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
