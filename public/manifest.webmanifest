@@ -1,0 +1,18 @@
+{
+  "name": "Погода",
+  "short_name": "Погода",
+  "description": "Погода по вашему местоположению",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050b1c",
+  "theme_color": "#050b1c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/hero-moon-cloud.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
