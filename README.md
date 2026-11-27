@@ -23,10 +23,38 @@
 ## Стек
 
 - React 18 + Vite 5
+- Capacitor 6 (Android-оболочка, нативная геолокация)
 - Open-Meteo (погода и геокодинг, без API-ключа)
 - BigDataCloud reverse geocoding (определение названия города, с резервным вариантом)
 - OpenStreetMap тайлы для карты
 - Иконки и облачная графика — SVG/PNG, сгенерированные специально для проекта
+
+## 📱 Android APK
+
+Готовый APK собирается автоматически в GitHub Actions при каждом пуше:
+
+**[Скачать последнюю сборку →](../../releases/latest)**
+
+Прямые ссылки со страницы релиза:
+- `app-debug.apk` — подписан debug-ключом, ставится на любое устройство;
+- `app-release-unsigned.apk` — только для ручной подписи (`apksigner`).
+
+Установка на телефоне: откройте ссылку → скачайте APK → разрешите установку
+из неизвестных источников → «Установить». При первом запуске приложение
+спросит доступ к геопозиции — это нужно, чтобы показать погоду в вашем городе.
+
+Также APK лежит в артефактах каждого запуска CI (вкладка **Actions** → выбранный
+сборка → *Artifacts*).
+
+### Сборка APK локально
+
+Нужны JDK 17 и Android SDK:
+
+```bash
+npm install
+npm run apk          # debug APK → android/app/build/outputs/apk/debug/
+npm run apk:release  # release APK без подписи
+```
 
 ## Запуск
 
@@ -48,6 +76,8 @@ src/
   lib/weather.js           Open-Meteo, геокодинг, геолокация
   lib/format.js            форматирование дат и температур
   styles.css               оформление в стиле макета
+android/                   нативный Android-проект (Capacitor)
+.github/workflows/         CI: сборка APK, артефакты, релизы
 public/
   bg-night.jpg             ночной фон
   hero-moon-cloud.png      3D-облако с луной (прозрачный PNG)
